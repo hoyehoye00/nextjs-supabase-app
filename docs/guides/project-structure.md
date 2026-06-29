@@ -249,15 +249,16 @@ src/lib/api-utils.ts        # 새 파일 생성
 
 ```typescript
 // 1. 외부 라이브러리
-import React from 'react'
-import { NextPage } from 'next'
+import React from "react";
+
+import { NextPage } from "next";
 
 // 2. 내부 라이브러리 (@/ 경로)
-import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 // 3. 상대 경로
-import './component.css'
+import "./component.css";
 ```
 
 ### 3. Export 규칙
@@ -271,7 +272,7 @@ export default function LoginPage() {}
 
 // ❌ 혼재 사용 지양
 export function LoginForm() {}
-export default LoginForm // 같은 컴포넌트를 두 방식으로 export
+export default LoginForm; // 같은 컴포넌트를 두 방식으로 export
 ```
 
 ### 4. 파일 크기 관리
@@ -300,17 +301,20 @@ src/Components/userProfile/LoginForm.tsx
 ### ❌ 피해야 할 패턴
 
 ```typescript
+// 혼재된 import
+import Button from "@/components/ui/button";
+// default
+import { Card } from "@/components/ui/card";
+
+// named
+
+// 깊은 상대 경로
+import { utils } from "../../../../../lib/utils";
+
 // 거대한 파일
 export function SuperMegaComponent() {
   // 500줄 이상의 코드
 }
-
-// 혼재된 import
-import Button from '@/components/ui/button' // default
-import { Card } from '@/components/ui/card' // named
-
-// 깊은 상대 경로
-import { utils } from '../../../../../lib/utils'
 ```
 
 ## ✅ 체크리스트
