@@ -7,13 +7,25 @@ import { Suspense } from "react";
 
 async function UserDetails() {
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getClaims();
+  const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
 
-  if (error || !data?.claims) {
+  if (claimsError || !claimsData?.claims) {
     redirect("/auth/login");
   }
 
-  return JSON.stringify(data.claims, null, 2);
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("*")
+    .single();
+
+  return (
+    <>
+      <p className="font-semibold mb-1">Auth Claims</p>
+      <pre className="mb-3">{JSON.stringify(claimsData.claims, null, 2)}</pre>
+      <p className="font-semibold mb-1">Profile</p>
+      <pre>{JSON.stringify(profile, null, 2)}</pre>
+    </>
+  );
 }
 
 export default function ProtectedPage() {
