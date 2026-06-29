@@ -5,10 +5,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## 개발 명령어
 
 ```bash
-npm run dev      # 개발 서버 시작 (localhost:3000)
-npm run build    # 프로덕션 빌드
-npm run start    # 프로덕션 서버 실행
-npm run lint     # ESLint 검사
+npm run dev           # 개발 서버 시작 (localhost:3000)
+npm run build         # 프로덕션 빌드 (TypeScript 타입 체크 포함)
+npm run start         # 프로덕션 서버 실행
+npm run lint          # ESLint 검사
+npm run lint:fix      # ESLint 자동 수정
+npm run format        # Prettier 포맷 적용 (전체 파일)
+npm run format:check  # Prettier 포맷 검사
+npm run type:check    # TypeScript 타입 체크 (tsc --noEmit)
 ```
 
 ### shadcn/ui 컴포넌트 추가
@@ -92,13 +96,24 @@ app/
 
 ### Import 순서
 
-1. 외부 라이브러리
-2. 내부 `@/` 경로
-3. 상대 경로
+Prettier가 저장 시 자동 정렬합니다. 순서: React/React-DOM → Next.js → 외부 패키지 → `@/` 내부 경로 → 상대 경로
 
 ### Named Export 원칙
 
 페이지 컴포넌트는 `default export`, 나머지는 `named export` 사용합니다.
+
+## 개발 도구
+
+| 도구        | 설정 파일             | 역할                                                                        |
+| ----------- | --------------------- | --------------------------------------------------------------------------- |
+| ESLint      | `eslint.config.mjs`   | `next/core-web-vitals` + `next/typescript` + `@typescript-eslint` 추가 규칙 |
+| Prettier    | `prettier.config.mjs` | 코드 포맷터 — Tailwind 클래스 자동 정렬, import 순서 정렬                   |
+| Husky       | `.husky/pre-commit`   | Git pre-commit 훅 — 커밋 전 lint-staged 자동 실행                           |
+| lint-staged | `package.json`        | 변경된 파일에만 ESLint + Prettier 실행 (커밋 속도 최적화)                   |
+
+**pre-commit 동작:** `*.{ts,tsx}` → ESLint --fix → Prettier, `*.{js,mjs,json,css,md}` → Prettier
+
+**주의:** `tsc --noEmit`은 pre-commit에서 실행하지 않음. 전체 타입 체크는 `npm run type:check` 또는 `npm run build`에서 수행.
 
 ## 가이드 문서
 
