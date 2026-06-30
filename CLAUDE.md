@@ -40,7 +40,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 
 ## 아키텍처 개요
 
-Next.js 15 App Router + Supabase 인증 스타터 킷입니다.
+Next.js 16 App Router + Supabase 인증 스타터 킷입니다.
 
 ### 라우팅 구조
 
@@ -79,7 +79,7 @@ app/
 ### Server vs Client Components
 
 - **기본은 Server Component** — `'use client'`는 상태, 이벤트 핸들러가 필요한 경우에만 사용
-- Next.js 15에서 `params`, `searchParams`, `cookies()`, `headers()`는 모두 **async**로 처리해야 합니다
+- Next.js 16에서 `params`, `searchParams`, `cookies()`, `headers()`는 모두 **async**로 처리해야 합니다
 - `app/protected/` 내 데이터 패칭은 Server Component에서 처리하고, `<Suspense>`로 감쌉니다
 
 ### 파일 네이밍
@@ -121,6 +121,6 @@ Prettier가 저장 시 자동 정렬합니다. 순서: React/React-DOM → Next.
 
 - `project-structure.md` — 폴더 구조 및 네이밍 규칙
 - `component-patterns.md` — 컴포넌트 설계 패턴 (Composition, Server/Client 분리, 성능 최적화)
-- `nextjs-15.md` — Next.js 15 특화 규칙 (async request APIs 등)
+- `nextjs-16.md` — Next.js 16 특화 규칙 (async request APIs, proxy.ts 등)
 - `styling-guide.md` — Tailwind CSS 스타일링 가이드
 - `forms-react-hook-form.md` — 폼 처리 가이드
