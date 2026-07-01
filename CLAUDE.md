@@ -2,6 +2,11 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+# Project Context
+
+- PRD 문서: @docs/PRD.md
+- 개발 로드맵: @docs/ROADMAP.md
+
 ## 개발 명령어
 
 ```bash
@@ -124,3 +129,4 @@ Prettier가 저장 시 자동 정렬합니다. 순서: React/React-DOM → Next.
 - `nextjs-16.md` — Next.js 16 특화 규칙 (async request APIs, proxy.ts 등)
 - `styling-guide.md` — Tailwind CSS 스타일링 가이드
 - `forms-react-hook-form.md` — 폼 처리 가이드
+- `ui-ux-design-guide.md` — UI/UX 디자인 가이드 (Mobile First, 상태 배지, 페이지별 레이아웃, 공통 패턴)
