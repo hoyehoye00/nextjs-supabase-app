@@ -1,47 +1,29 @@
+import type { Tables } from "@/lib/database.types";
+
+// DB 테이블 Row 타입 별칭
+export type EventRow = Tables<"events">;
+export type ParticipantRow = Tables<"event_participants">;
+export type AnnouncementRow = Tables<"announcements">;
+export type ProfileRow = Tables<"profiles">;
+
+// status/payment_status는 DB에서 string으로 정의되므로
+// 애플리케이션 레벨에서 허용 값을 union 타입으로 좁힌다
 export type EventStatus = "active" | "cancelled" | "completed";
 export type ParticipantStatus = "joined" | "cancelled";
 export type PaymentStatus = "unpaid" | "pending" | "confirmed";
 
-export type MockProfile = {
-  id: string;
-  full_name: string | null;
-  avatar_url: string | null;
-  email: string | null;
-  created_at: string;
-};
+// 더미 데이터용 타입 — DB Row 타입에서 파생
+// MockProfile: DB profiles Row (bio, website, updated_at 필드 포함)
+export type MockProfile = ProfileRow;
 
-export type MockEvent = {
-  id: string;
-  organizer_id: string;
-  title: string;
-  event_date: string;
-  location_name: string | null;
-  location_url: string | null;
-  max_capacity: number;
-  fee_amount: number;
-  fee_account: string | null;
-  description: string | null;
-  status: EventStatus;
-  created_at: string;
-};
+// MockEvent: DB events Row (updated_at 필드 포함)
+export type MockEvent = EventRow;
 
-export type MockParticipant = {
-  id: string;
-  event_id: string;
-  user_id: string;
-  status: ParticipantStatus;
-  payment_status: PaymentStatus;
-  payment_reported_at: string | null;
-  payment_confirmed_at: string | null;
+// MockParticipant: DB event_participants Row + profile 조인 필드
+// Phase 2에서 실제 DB 조인 쿼리로 교체 예정
+export type MockParticipant = ParticipantRow & {
   profile: MockProfile;
 };
 
-export type MockAnnouncement = {
-  id: string;
-  event_id: string;
-  author_id: string;
-  title: string;
-  content: string;
-  is_pinned: boolean;
-  created_at: string;
-};
+// MockAnnouncement: DB announcements Row (updated_at 필드 포함)
+export type MockAnnouncement = AnnouncementRow;

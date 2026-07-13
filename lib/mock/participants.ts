@@ -10,6 +10,7 @@ export const MOCK_PARTICIPANTS: MockParticipant[] = [
     payment_status: "confirmed",
     payment_reported_at: "2024-06-21T10:00:00Z",
     payment_confirmed_at: "2024-06-21T12:00:00Z",
+    created_at: "2024-06-21T09:00:00Z",
     profile: MOCK_PROFILES[1],
   },
   {
@@ -20,6 +21,7 @@ export const MOCK_PARTICIPANTS: MockParticipant[] = [
     payment_status: "confirmed",
     payment_reported_at: "2024-06-22T10:00:00Z",
     payment_confirmed_at: "2024-06-22T14:00:00Z",
+    created_at: "2024-06-22T09:00:00Z",
     profile: MOCK_PROFILES[2],
   },
   {
@@ -30,6 +32,7 @@ export const MOCK_PARTICIPANTS: MockParticipant[] = [
     payment_status: "pending",
     payment_reported_at: "2024-06-23T10:00:00Z",
     payment_confirmed_at: null,
+    created_at: "2024-06-23T09:00:00Z",
     profile: MOCK_PROFILES[3],
   },
   {
@@ -40,6 +43,7 @@ export const MOCK_PARTICIPANTS: MockParticipant[] = [
     payment_status: "unpaid",
     payment_reported_at: null,
     payment_confirmed_at: null,
+    created_at: "2024-06-24T09:00:00Z",
     profile: MOCK_PROFILES[4],
   },
 ];

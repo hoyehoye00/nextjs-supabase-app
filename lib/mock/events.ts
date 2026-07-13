@@ -13,7 +13,9 @@ export const MOCK_EVENTS: MockEvent[] = [
     fee_account: "카카오뱅크 3333-01-1234567 김주최",
     description: "더운 여름, 시원한 맥주 한 잔 어때요? 편하게 오세요 🍺",
     status: "active",
+    thumbnail_url: null,
     created_at: "2024-06-20T10:00:00Z",
+    updated_at: "2024-06-20T10:00:00Z",
   },
   {
     id: "event-2",
@@ -27,7 +29,9 @@ export const MOCK_EVENTS: MockEvent[] = [
     fee_account: "토스 김주최 010-1234-5678",
     description: "한강에서 피크닉! 돗자리와 간식은 공동 구매합니다.",
     status: "active",
+    thumbnail_url: null,
     created_at: "2024-06-25T10:00:00Z",
+    updated_at: "2024-06-25T10:00:00Z",
   },
   {
     id: "event-3",
@@ -41,7 +45,9 @@ export const MOCK_EVENTS: MockEvent[] = [
     fee_account: "국민은행 1234-56-7890123 이참여",
     description: "다양한 보드게임을 즐겨봐요!",
     status: "active",
+    thumbnail_url: null,
     created_at: "2024-06-18T10:00:00Z",
+    updated_at: "2024-06-18T10:00:00Z",
   },
   {
     id: "event-4",
@@ -55,7 +61,9 @@ export const MOCK_EVENTS: MockEvent[] = [
     fee_account: "신한은행 110-123-456789 박모임",
     description: "건강한 하루! 초보자도 환영합니다.",
     status: "completed",
+    thumbnail_url: null,
     created_at: "2024-05-30T10:00:00Z",
+    updated_at: "2024-05-30T10:00:00Z",
   },
   {
     id: "event-5",
@@ -69,6 +77,8 @@ export const MOCK_EVENTS: MockEvent[] = [
     fee_account: null,
     description: null,
     status: "cancelled",
+    thumbnail_url: null,
     created_at: "2024-04-28T10:00:00Z",
+    updated_at: "2024-04-28T10:00:00Z",
   },
 ];
