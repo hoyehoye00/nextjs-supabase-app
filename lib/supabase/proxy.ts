@@ -49,15 +49,23 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims;
 
+  // 이벤트 상세(/events/{id}) 및 공지 열람(/events/{id}/announcements)은
+  // 비로그인 조회를 허용한다 (PRD F002, F009)
+  const isPublicEventView =
+    /^\/events\/[^/]+(\/announcements)?\/?$/.test(request.nextUrl.pathname) &&
+    request.nextUrl.pathname !== "/events/new";
+
   if (
     request.nextUrl.pathname !== "/" &&
     !user &&
     !request.nextUrl.pathname.startsWith("/login") &&
-    !request.nextUrl.pathname.startsWith("/auth")
+    !request.nextUrl.pathname.startsWith("/auth") &&
+    !isPublicEventView
   ) {
     // no user, potentially respond by redirecting the user to the login page
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
+    url.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(url);
   }
 

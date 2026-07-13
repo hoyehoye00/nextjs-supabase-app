@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { EventStatusBadge } from "@/components/event-status-badge";
 import { Card, CardContent } from "@/components/ui/card";
-import type { MockEvent } from "@/lib/mock/types";
+import type { EventRow } from "@/lib/types";
 
 function formatEventDate(isoString: string) {
   const date = new Date(isoString);
@@ -18,7 +18,7 @@ function formatEventDate(isoString: string) {
 }
 
 type EventCardProps = {
-  event: MockEvent;
+  event: EventRow;
   participantCount?: number;
 };
 
@@ -26,16 +26,26 @@ export function EventCard({ event, participantCount = 0 }: EventCardProps) {
   const { month, day, weekday, time } = formatEventDate(event.event_date);
 
   return (
-    <Link href={`/events/${event.id}`}>
+    <Link href={`/events/${event.id}`} className="block">
       <Card className="transition-colors hover:bg-accent">
         <CardContent className="flex items-center gap-4 p-4">
           <div className="flex min-w-[56px] flex-col items-center rounded-lg bg-primary/10 px-3 py-2">
             <span className="text-xs font-medium text-primary">{month}</span>
-            <span className="text-2xl font-bold leading-none text-primary">
+            <span className="text-2xl leading-none font-bold text-primary">
               {day}
             </span>
             <span className="text-xs text-muted-foreground">{weekday}</span>
           </div>
+
+          {event.thumbnail_url && (
+            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
+              <img
+                src={event.thumbnail_url}
+                alt=""
+                className="h-full w-full object-cover"
+              />
+            </div>
+          )}
 
           <div className="min-w-0 flex-1">
             <p className="truncate font-semibold">{event.title}</p>

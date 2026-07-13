@@ -1,18 +1,35 @@
 "use client";
 
+import { useTransition } from "react";
+
 import { toast } from "sonner";
 
+import { confirmPayment } from "@/app/events/actions";
 import { Button } from "@/components/ui/button";
-import type { PaymentStatus } from "@/lib/mock/types";
 
 type ManageActionButtonProps = {
   participantId: string;
-  paymentStatus: PaymentStatus;
+  eventId: string;
+  /** DB에서 오는 string 값 (unpaid | pending | confirmed) */
+  paymentStatus: string;
 };
 
-export function ManageActionButton({ paymentStatus }: ManageActionButtonProps) {
+export function ManageActionButton({
+  participantId,
+  eventId,
+  paymentStatus,
+}: ManageActionButtonProps) {
+  const [isPending, startTransition] = useTransition();
+
   function handleConfirm() {
-    toast.info("DB 연동 후 동작합니다.");
+    startTransition(async () => {
+      const result = await confirmPayment(participantId, eventId);
+      if (result.success) {
+        toast.success("입금이 확인되었습니다.");
+      } else {
+        toast.error(result.error);
+      }
+    });
   }
 
   if (paymentStatus === "confirmed") {
@@ -25,8 +42,8 @@ export function ManageActionButton({ paymentStatus }: ManageActionButtonProps) {
 
   if (paymentStatus === "pending") {
     return (
-      <Button size="sm" onClick={handleConfirm}>
-        입금 확인
+      <Button size="sm" onClick={handleConfirm} disabled={isPending}>
+        {isPending ? "처리 중..." : "입금 확인"}
       </Button>
     );
   }

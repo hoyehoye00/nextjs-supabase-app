@@ -1,30 +1,58 @@
+import { Suspense } from "react";
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Megaphone } from "lucide-react";
 
 import { AnnouncementCard } from "@/components/announcement-card";
 import { AnnouncementForm } from "@/components/announcement-form";
-import { MOCK_ANNOUNCEMENTS, MOCK_EVENTS, MOCK_ME } from "@/lib/mock";
+import { AnnouncementsPageSkeleton } from "@/components/announcements-page-skeleton";
+import { EmptyState } from "@/components/empty-state";
+import { createClient } from "@/lib/supabase/server";
 
-export default async function EventAnnouncementsPage({
+export default function EventAnnouncementsPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  return (
+    <Suspense fallback={<AnnouncementsPageSkeleton />}>
+      <EventAnnouncementsContent params={params} />
+    </Suspense>
+  );
+}
+
+async function EventAnnouncementsContent({
   params,
 }: {
   params: Promise<{ eventId: string }>;
 }) {
   const { eventId } = await params;
+  const supabase = await createClient();
 
-  const event = MOCK_EVENTS.find((e) => e.id === eventId);
+  // 비로그인도 열람 허용 — 실패해도 redirect 하지 않음
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub ?? null;
+
+  // 이벤트 기본 정보 조회
+  const { data: event } = await supabase
+    .from("events")
+    .select("id, title, organizer_id")
+    .eq("id", eventId)
+    .single();
+
   if (!event) notFound();
 
-  const isOrganizer = event.organizer_id === MOCK_ME.id;
+  const isOrganizer = userId !== null && event.organizer_id === userId;
 
-  const announcements = MOCK_ANNOUNCEMENTS.filter(
-    (a) => a.event_id === eventId,
-  ).sort((a, b) => {
-    if (a.is_pinned !== b.is_pinned) return a.is_pinned ? -1 : 1;
-    return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-  });
+  // 공지 목록 조회 (고정 우선, 최신순)
+  const { data: announcements } = await supabase
+    .from("announcements")
+    .select("*")
+    .eq("event_id", eventId)
+    .order("is_pinned", { ascending: false })
+    .order("created_at", { ascending: false });
 
   return (
     <div className="space-y-6">
@@ -43,14 +71,10 @@ export default async function EventAnnouncementsPage({
         <p className="mt-1 text-sm text-muted-foreground">{event.title}</p>
       </div>
 
-      {isOrganizer && <AnnouncementForm />}
+      {isOrganizer && <AnnouncementForm eventId={eventId} />}
 
-      {announcements.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-10 text-center">
-          <p className="text-sm text-muted-foreground">
-            등록된 공지가 없습니다.
-          </p>
-        </div>
+      {!announcements || announcements.length === 0 ? (
+        <EmptyState icon={Megaphone} message="등록된 공지가 없습니다." />
       ) : (
         <div className="space-y-3">
           {announcements.map((announcement) => (
@@ -58,6 +82,7 @@ export default async function EventAnnouncementsPage({
               key={announcement.id}
               announcement={announcement}
               isOrganizer={isOrganizer}
+              eventId={eventId}
             />
           ))}
         </div>

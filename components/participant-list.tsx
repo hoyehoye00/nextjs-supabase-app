@@ -1,6 +1,6 @@
 import { PaymentStatusBadge } from "@/components/payment-status-badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import type { MockParticipant } from "@/lib/mock/types";
+import type { ParticipantWithProfile } from "@/lib/types";
 
 function getInitials(name: string | null) {
   if (!name) return "?";
@@ -10,7 +10,7 @@ function getInitials(name: string | null) {
 export function ParticipantList({
   participants,
 }: {
-  participants: MockParticipant[];
+  participants: ParticipantWithProfile[];
 }) {
   const joined = participants.filter((p) => p.status === "joined");
 
@@ -24,11 +24,11 @@ export function ParticipantList({
           <div className="flex items-center gap-3">
             <Avatar className="h-8 w-8">
               <AvatarFallback className="text-xs">
-                {getInitials(participant.profile.full_name)}
+                {getInitials(participant.profile?.full_name ?? null)}
               </AvatarFallback>
             </Avatar>
             <span className="text-sm font-medium">
-              {participant.profile.full_name ?? "알 수 없음"}
+              {participant.profile?.full_name ?? "알 수 없음"}
             </span>
           </div>
           <PaymentStatusBadge status={participant.payment_status} />

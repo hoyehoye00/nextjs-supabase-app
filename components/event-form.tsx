@@ -1,8 +1,10 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ImagePlus } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,17 +15,20 @@ import { type EventFormValues, eventSchema } from "@/lib/validations/event";
 type EventFormProps = {
   onSubmit?: (values: EventFormValues) => void;
   defaultValues?: Partial<EventFormValues>;
+  defaultThumbnailUrl?: string | null;
   submitLabel?: string;
 };
 
 export function EventForm({
   onSubmit,
   defaultValues,
+  defaultThumbnailUrl,
   submitLabel = "모임 만들기",
 }: EventFormProps) {
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
@@ -33,6 +38,34 @@ export function EventForm({
       ...defaultValues,
     },
   });
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(
+    defaultThumbnailUrl ?? null,
+  );
+
+  useEffect(() => {
+    setPreviewUrl(defaultThumbnailUrl ?? null);
+  }, [defaultThumbnailUrl]);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl?.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    };
+  }, [previewUrl]);
+
+  function handleThumbnailChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setValue("thumbnail_file", file);
+    if (previewUrl?.startsWith("blob:")) {
+      URL.revokeObjectURL(previewUrl);
+    }
+    setPreviewUrl(URL.createObjectURL(file));
+  }
 
   function handleFormSubmit(values: EventFormValues) {
     if (onSubmit) {
@@ -44,6 +77,35 @@ export function EventForm({
 
   return (
     <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-5">
+      <div className="space-y-1.5">
+        <Label>썸네일 이미지</Label>
+        <button
+          type="button"
+          onClick={() => fileInputRef.current?.click()}
+          className="flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg border border-dashed bg-muted"
+        >
+          {previewUrl ? (
+            <img
+              src={previewUrl}
+              alt="썸네일 미리보기"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex flex-col items-center gap-2 text-muted-foreground">
+              <ImagePlus className="h-8 w-8" />
+              <span className="text-sm">이미지를 선택해주세요</span>
+            </div>
+          )}
+        </button>
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleThumbnailChange}
+          className="hidden"
+        />
+      </div>
+
       <div className="space-y-1.5">
         <Label htmlFor="title">
           모임 이름 <span className="text-destructive">*</span>

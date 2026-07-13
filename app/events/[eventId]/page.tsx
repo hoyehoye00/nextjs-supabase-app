@@ -1,53 +1,74 @@
+import { Suspense } from "react";
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { CalendarDays, MapPin, Users, Wallet } from "lucide-react";
+import { CalendarDays, MapPin, Megaphone, Users, Wallet } from "lucide-react";
 
 import { CopyInviteButton } from "@/components/copy-invite-button";
+import { EmptyState } from "@/components/empty-state";
 import { EventActions } from "@/components/event-actions";
+import { EventDetailSkeleton } from "@/components/event-detail-skeleton";
 import { EventStatusBadge } from "@/components/event-status-badge";
 import { ParticipantList } from "@/components/participant-list";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import {
-  MOCK_ANNOUNCEMENTS,
-  MOCK_EVENTS,
-  MOCK_ME,
-  MOCK_PARTICIPANTS,
-} from "@/lib/mock";
+import { createClient } from "@/lib/supabase/server";
+import type { ParticipantWithProfile } from "@/lib/types";
 
-export default async function EventDetailPage({
+export default function EventDetailPage({
+  params,
+}: {
+  params: Promise<{ eventId: string }>;
+}) {
+  return (
+    <Suspense fallback={<EventDetailSkeleton />}>
+      <EventDetailContent params={params} />
+    </Suspense>
+  );
+}
+
+async function EventDetailContent({
   params,
 }: {
   params: Promise<{ eventId: string }>;
 }) {
   const { eventId } = await params;
+  const supabase = await createClient();
 
-  const event = MOCK_EVENTS.find((e) => e.id === eventId);
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub ?? null;
+
+  const { data: event } = await supabase
+    .from("events")
+    .select("*")
+    .eq("id", eventId)
+    .single();
+
   if (!event) notFound();
 
-  const participants = MOCK_PARTICIPANTS.filter(
-    (p) => p.event_id === eventId && p.status === "joined",
-  );
+  const { data: participantsRaw } = await supabase
+    .from("event_participants")
+    .select("*, profile:profiles(id, full_name, avatar_url)")
+    .eq("event_id", eventId)
+    .eq("status", "joined");
 
-  const recentAnnouncements = MOCK_ANNOUNCEMENTS.filter(
-    (a) => a.event_id === eventId,
-  )
-    .sort(
-      (a, b) =>
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
-    )
-    .slice(0, 2);
+  const participants = (participantsRaw ?? []) as ParticipantWithProfile[];
 
-  const isOrganizer = event.organizer_id === MOCK_ME.id;
+  const { data: recentAnnouncements } = await supabase
+    .from("announcements")
+    .select("*")
+    .eq("event_id", eventId)
+    .order("is_pinned", { ascending: false })
+    .order("created_at", { ascending: false })
+    .limit(2);
+
+  const isOrganizer = userId !== null && event.organizer_id === userId;
   const myParticipation =
-    MOCK_PARTICIPANTS.find(
-      (p) =>
-        p.event_id === eventId &&
-        p.user_id === MOCK_ME.id &&
-        p.status === "joined",
-    ) ?? null;
+    userId !== null
+      ? (participants.find((p) => p.user_id === userId) ?? null)
+      : null;
   const myPaymentStatus = myParticipation?.payment_status ?? null;
   const isFull = participants.length >= event.max_capacity;
 
@@ -66,6 +87,15 @@ export default async function EventDetailPage({
   return (
     <div className="pb-28">
       <div className="space-y-4">
+        {event.thumbnail_url && (
+          <div className="aspect-[21/9] w-full overflow-hidden rounded-lg bg-muted">
+            <img
+              src={event.thumbnail_url}
+              alt={event.title}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        )}
         <div className="flex items-start justify-between gap-2">
           <div className="space-y-1">
             <EventStatusBadge status={event.status} />
@@ -88,6 +118,13 @@ export default async function EventDetailPage({
               className="text-sm text-primary underline-offset-4 hover:underline"
             >
               참여자 & 정산 관리
+            </Link>
+            <span className="text-muted-foreground">·</span>
+            <Link
+              href={`/events/${eventId}/announcements`}
+              className="text-sm text-primary underline-offset-4 hover:underline"
+            >
+              공지 관리
             </Link>
           </div>
         )}
@@ -149,7 +186,7 @@ export default async function EventDetailPage({
         {event.description && (
           <Card>
             <CardContent className="p-4">
-              <p className="whitespace-pre-wrap text-sm text-muted-foreground">
+              <p className="text-sm whitespace-pre-wrap text-muted-foreground">
                 {event.description}
               </p>
             </CardContent>
@@ -164,16 +201,14 @@ export default async function EventDetailPage({
           </CardHeader>
           <CardContent className="p-4 pt-0">
             {participants.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                아직 참여자가 없습니다.
-              </p>
+              <EmptyState icon={Users} message="아직 참여자가 없습니다." />
             ) : (
               <ParticipantList participants={participants} />
             )}
           </CardContent>
         </Card>
 
-        {recentAnnouncements.length > 0 && (
+        {(isOrganizer || (recentAnnouncements ?? []).length > 0) && (
           <Card>
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
@@ -182,29 +217,36 @@ export default async function EventDetailPage({
                   href={`/events/${eventId}/announcements`}
                   className="text-sm text-primary underline-offset-4 hover:underline"
                 >
-                  전체 보기
+                  {isOrganizer ? "관리" : "전체 보기"}
                 </Link>
               </div>
             </CardHeader>
             <CardContent className="space-y-3 p-4 pt-0">
-              {recentAnnouncements.map((ann, idx) => (
-                <div key={ann.id}>
-                  {idx > 0 && <Separator className="my-3" />}
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      {ann.is_pinned && (
-                        <Badge variant="secondary" className="text-xs">
-                          고정
-                        </Badge>
-                      )}
-                      <p className="text-sm font-medium">{ann.title}</p>
+              {(recentAnnouncements ?? []).length === 0 ? (
+                <EmptyState
+                  icon={Megaphone}
+                  message="등록된 공지가 없습니다."
+                />
+              ) : (
+                (recentAnnouncements ?? []).map((ann, idx) => (
+                  <div key={ann.id}>
+                    {idx > 0 && <Separator className="my-3" />}
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        {ann.is_pinned && (
+                          <Badge variant="secondary" className="text-xs">
+                            고정
+                          </Badge>
+                        )}
+                        <p className="text-sm font-medium">{ann.title}</p>
+                      </div>
+                      <p className="line-clamp-2 text-xs text-muted-foreground">
+                        {ann.content}
+                      </p>
                     </div>
-                    <p className="line-clamp-2 text-xs text-muted-foreground">
-                      {ann.content}
-                    </p>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </CardContent>
           </Card>
         )}

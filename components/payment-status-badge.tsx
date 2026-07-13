@@ -1,5 +1,5 @@
 import { Badge } from "@/components/ui/badge";
-import type { PaymentStatus } from "@/lib/mock/types";
+import type { PaymentStatus } from "@/lib/types";
 
 const STATUS_MAP: Record<
   PaymentStatus,
@@ -13,7 +13,11 @@ const STATUS_MAP: Record<
   confirmed: { label: "확인됨", variant: "default" },
 };
 
-export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
-  const { label, variant } = STATUS_MAP[status];
-  return <Badge variant={variant}>{label}</Badge>;
+/** DB에서 오는 string 값을 PaymentStatus로 안전하게 좁혀서 배지를 렌더링한다 */
+export function PaymentStatusBadge({ status }: { status: string }) {
+  const config = STATUS_MAP[status as PaymentStatus] ?? {
+    label: status,
+    variant: "outline" as const,
+  };
+  return <Badge variant={config.variant}>{config.label}</Badge>;
 }

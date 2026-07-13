@@ -1,10 +1,33 @@
+import { Suspense } from "react";
+
 import Link from "next/link";
+import { redirect } from "next/navigation";
 
 import { ArrowLeft } from "lucide-react";
 
-import { EventForm } from "@/components/event-form";
+import { EventFormSkeleton } from "@/components/event-form-skeleton";
+import { createClient } from "@/lib/supabase/server";
+
+import { NewEventClient } from "./client";
 
 export default function EventNewPage() {
+  return (
+    <Suspense fallback={<EventFormSkeleton />}>
+      <EventNewContent />
+    </Suspense>
+  );
+}
+
+async function EventNewContent() {
+  const supabase = await createClient();
+
+  const { data: claimsData } = await supabase.auth.getClaims();
+  const userId = claimsData?.claims?.sub ?? null;
+
+  if (!userId) {
+    redirect("/auth/login?next=/events/new");
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2">
@@ -22,7 +45,7 @@ export default function EventNewPage() {
           모임 정보를 입력하면 초대 링크가 생성됩니다.
         </p>
       </div>
-      <EventForm />
+      <NewEventClient />
     </div>
   );
 }

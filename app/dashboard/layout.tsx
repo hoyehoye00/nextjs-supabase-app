@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { LogoutButton } from "@/components/logout-button";
+import { Button } from "@/components/ui/button";
 import { createClient } from "@/lib/supabase/server";
 
 async function AuthGuard({ children }: { children: React.ReactNode }) {
@@ -31,7 +32,14 @@ export default function DashboardLayout({
               <Link href="/dashboard" className="text-lg font-bold">
                 🎉 모임
               </Link>
-              <LogoutButton />
+              <div className="flex items-center gap-2">
+                <Link href="/dashboard/profile">
+                  <Button variant="ghost" size="sm">
+                    내 프로필
+                  </Button>
+                </Link>
+                <LogoutButton />
+              </div>
             </div>
           </header>
           <main className="mx-auto max-w-2xl px-4 py-6">{children}</main>
