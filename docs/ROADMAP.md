@@ -7,19 +7,19 @@
 
 ### 기능 ID 맵
 
-| ID   | 기능명                      | Phase |
-| ---- | --------------------------- | ----- |
-| F001 | 이벤트 생성                 | 2     |
-| F002 | 이벤트 상세 조회            | 1     |
-| F003 | 이벤트 수정/취소            | 3     |
-| F004 | 참여 신청/취소              | 2     |
-| F005 | 참여자 목록 조회            | 1     |
-| F006 | 입금 완료 자기 신고         | 2     |
-| F007 | 입금 현황 확인 및 승인      | 2     |
-| F008 | 미납자 목록 클립보드 복사   | 2     |
-| F009 | 공지사항 CRUD               | 2     |
-| F010 | 소셜 로그인 (Google/카카오) | 1     |
-| F011 | 내 모임 목록 조회           | 1     |
+| ID   | 기능명                               | Phase |
+| ---- | ------------------------------------ | ----- |
+| F001 | 이벤트 생성                          | 2     |
+| F002 | 이벤트 상세 조회                     | 1     |
+| F003 | 이벤트 수정/취소                     | 3     |
+| F004 | 참여 신청/취소                       | 2     |
+| F005 | 참여자 목록 조회                     | 1     |
+| F006 | 입금 완료 자기 신고                  | 2     |
+| F007 | 입금 현황 확인 및 승인               | 2     |
+| F008 | 미납자 목록 클립보드 복사            | 2     |
+| F009 | 공지사항 CRUD                        | 2     |
+| F010 | 소셜 로그인 (Google) + 이메일 로그인 | 1     |
+| F011 | 내 모임 목록 조회                    | 1     |
 
 ### 상태 범례
 
@@ -33,14 +33,16 @@
 
 #### Task 001: 소셜 로그인 개선 (카카오 추가 + next 파라미터) ✅
 
-- **목표:** 카카오 OAuth 로그인 추가, 로그인 후 원래 URL 복귀 처리
+> **(2026-07-13 갱신)** 카카오 로그인은 제거하고 이메일/비밀번호 로그인으로 대체했습니다. 아래 체크리스트는 당시 작업 이력 보존을 위해 취소선으로 남겨둡니다.
+
+- **목표:** ~~카카오 OAuth 로그인 추가~~, 로그인 후 원래 URL 복귀 처리
 - **작업 내용:**
-  - [ ] Supabase 대시보드에서 Kakao OAuth Provider 등록 _(Task 010 DB 작업 시 진행 예정)_
+  - ~~[ ] Supabase 대시보드에서 Kakao OAuth Provider 등록 _(Task 010 DB 작업 시 진행 예정)_~~ (2026-07-13 카카오 로그인 제거, 이메일 로그인으로 대체)
   - [x] `app/auth/login/page.tsx` 수정 — 이메일/비밀번호 폼 제거, Google 버튼만 노출
-  - [x] `components/login-form.tsx` — 카카오 버튼 추가 + `getSafeNext()` 오픈 리디렉션 방지
+  - ~~[x] `components/login-form.tsx` — 카카오 버튼 추가~~ + `getSafeNext()` 오픈 리디렉션 방지 (2026-07-13 카카오 로그인 제거, 이메일 로그인으로 대체)
   - [x] `app/auth/callback/route.ts` — next 기본값 `/protected` → `/dashboard` 변경, 유효성 검사 추가
   - [x] 비로그인 접근 시 `/auth/login?next=...` 파라미터 유지 (dashboard/layout.tsx AuthGuard에서 처리)
-- **완료 조건:** Google/카카오 로그인 후 `next` 파라미터 페이지로 정상 복귀, 이메일 폼 미노출
+- **완료 조건:** ~~Google/카카오 로그인 후~~ Google 로그인 또는 이메일/비밀번호 로그인 후 `next` 파라미터 페이지로 정상 복귀 (2026-07-13 카카오 제거, 이메일 로그인 지원으로 갱신)
 - **관련 기능:** F010
 
 ---
@@ -163,99 +165,101 @@
 
 ---
 
-#### Task 010: DB 마이그레이션 & RLS 정책 설정
+#### Task 010: DB 마이그레이션 & RLS 정책 설정 ✅
 
 - **목표:** UI/UX 확인 후 `events`, `event_participants`, `announcements` 테이블 생성 및 RLS 적용
 - **작업 내용:**
-  - [ ] `events` 테이블 생성 (organizer_id, title, event_date, location_name, location_url, max_capacity, fee_amount, fee_account, description, status)
-  - [ ] `event_participants` 테이블 생성 (event_id, user_id, status, payment_status, payment_reported_at, payment_confirmed_at)
-  - [ ] `announcements` 테이블 생성 (event_id, author_id, title, content, is_pinned)
-  - [ ] 각 테이블 RLS 활성화 및 정책 설정 (SELECT/INSERT/UPDATE/DELETE)
-  - [ ] 인덱스 생성 (event_id, user_id, organizer_id 등)
-  - [ ] `npx supabase gen types typescript` 로 `lib/database.types.ts` 재생성
-  - [ ] `lib/mock/` 더미 데이터 타입을 실제 DB 타입으로 교체
+  - [x] `events` 테이블 생성 (organizer_id, title, event_date, location_name, location_url, max_capacity, fee_amount, fee_account, description, status)
+  - [x] `event_participants` 테이블 생성 (event_id, user_id, status, payment_status, payment_reported_at, payment_confirmed_at)
+  - [x] `announcements` 테이블 생성 (event_id, author_id, title, content, is_pinned)
+  - [x] 각 테이블 RLS 활성화 및 정책 설정 (SELECT/INSERT/UPDATE/DELETE)
+  - [x] 인덱스 생성 (event_id, user_id, organizer_id 등)
+  - [x] `npx supabase gen types typescript` 로 `lib/database.types.ts` 재생성
+  - [x] `lib/mock/` 더미 데이터 타입을 실제 DB 타입으로 교체
 - **완료 조건:** Supabase 대시보드에서 3개 테이블 확인, `lib/database.types.ts`에 신규 타입 반영, `npm run type:check` 통과
 - **관련 기능:** F001~F009 전체 기반
 
 ---
 
-## Phase 2: 실제 데이터 연동 + 정산 + 공지 (1주)
+## Phase 2: 실제 데이터 연동 + 정산 + 공지 (1주) ✅
 
 > **전략:** Phase 1에서 완성한 UI에 실제 Supabase 데이터를 연결하고, 정산·공지 로직을 구현한다.
 
-#### Task 011: 이벤트 생성 실제 연동
+#### Task 011: 이벤트 생성 실제 연동 ✅
 
 - **목표:** 이벤트 생성 폼에 Server Action + DB 연동
 - **작업 내용:**
-  - [ ] `app/events/actions.ts` — `createEvent` Server Action 작성
-  - [ ] 폼 제출 → DB INSERT → `/events/[eventId]` 리디렉션
-  - [ ] 에러 시 sonner toast 표시
+  - [x] `app/events/actions.ts` — `createEvent` Server Action 작성
+  - [x] 폼 제출 → DB INSERT → `/events/[eventId]` 리디렉션
+  - [x] 에러 시 sonner toast 표시
 - **완료 조건:** 폼 제출 후 DB에 이벤트 생성, 상세 페이지로 이동
 - **관련 기능:** F001
 
 ---
 
-#### Task 012: 이벤트 상세 & 대시보드 실제 연동
+#### Task 012: 이벤트 상세 & 대시보드 실제 연동 ✅
 
 - **목표:** 더미 데이터를 실제 Supabase 쿼리로 교체
 - **작업 내용:**
-  - [ ] `app/events/[eventId]/page.tsx` — 실제 DB 쿼리로 이벤트 조회
-  - [ ] `app/dashboard/page.tsx` — 실제 DB 쿼리로 내 모임 목록 조회
-  - [ ] `lib/mock/` 파일 제거 또는 테스트 전용으로 이동
+  - [x] `app/events/[eventId]/page.tsx` — 실제 DB 쿼리로 이벤트 조회
+  - [x] `app/dashboard/page.tsx` — 실제 DB 쿼리로 내 모임 목록 조회
+  - [x] `lib/mock/` 주요 페이지 의존성 제거 (manage/announcements 페이지는 Task 015·016에서 처리)
 - **완료 조건:** 실제 데이터 렌더링, 더미 의존성 제거
 - **관련 기능:** F002, F011
 
 ---
 
-#### Task 013: 참여 신청 / 취소 연동
+#### Task 013: 참여 신청 / 취소 연동 ✅
 
 - **목표:** 참여 신청 및 취소 Server Action 구현
 - **작업 내용:**
-  - [ ] `joinEvent` Server Action — `event_participants` INSERT, 정원 초과 체크
-  - [ ] `cancelParticipation` Server Action — status = 'cancelled' 업데이트
-  - [ ] 비로그인 클릭 시 `/auth/login?next=/events/[id]` 리디렉션
-  - [ ] 참여자 목록 실제 DB 쿼리 연동
+  - [x] `joinEvent` Server Action — `event_participants` INSERT, 정원 초과 체크
+  - [x] `cancelParticipation` Server Action — status = 'cancelled' 업데이트
+  - [x] 비로그인 클릭 시 `/auth/login?next=/events/[id]` 리디렉션
+  - [x] 참여자 목록 실제 DB 쿼리 연동 (Task 012에서 완료)
+  - [x] `profiles` RLS 정책 추가 — 인증 사용자가 모든 프로필 조회 가능 (참여자 이름 표시 수정)
 - **완료 조건:** 참여 신청/취소 후 DB 반영, 정원 초과 시 버튼 비활성화
 - **관련 기능:** F004, F005
 
 ---
 
-#### Task 014: 입금 완료 자기 신고 연동
+#### Task 014: 입금 완료 자기 신고 연동 ✅
 
 - **목표:** 참여자 입금 신고 Server Action 구현
 - **작업 내용:**
-  - [ ] `reportPayment` Server Action — `payment_status = 'pending'`, `payment_reported_at = now()`
-  - [ ] 이미 신고한 경우 버튼 비활성화
-  - [ ] 주최자 본인은 신고 버튼 미표시
+  - [x] `reportPayment` Server Action — `payment_status = 'pending'`, `payment_reported_at = now()`
+  - [x] 이미 신고한 경우 버튼 비활성화
+  - [x] 주최자 본인은 신고 버튼 미표시
 - **완료 조건:** 신고 후 DB payment_status = 'pending' 확인
 - **관련 기능:** F006
 
 ---
 
-#### Task 015: 주최자 관리 — 입금 현황 확인 및 승인 연동
+#### Task 015: 주최자 관리 — 입금 현황 확인 및 승인 연동 ✅
 
 - **목표:** 주최자 관리 화면 실제 DB 연동
 - **작업 내용:**
-  - [ ] `app/events/[eventId]/manage/page.tsx` — 주최자 검증 (비주최자는 이벤트 상세로 리디렉션)
-  - [ ] `confirmPayment` Server Action — `payment_status = 'confirmed'`, `payment_confirmed_at = now()`
-  - [ ] 정산 요약 카드 실제 집계 (전체 인원, 입금 확인 인원, 총 확인 금액)
-  - [ ] "미납자 목록 복사" — `navigator.clipboard.writeText("미납자: 홍길동, 김철수")` 구현
-  - [ ] 복사 성공 시 sonner toast 표시
+  - [x] `app/events/[eventId]/manage/page.tsx` — 주최자 검증 (비주최자는 이벤트 상세로 리디렉션)
+  - [x] `confirmPayment` Server Action — `payment_status = 'confirmed'`, `payment_confirmed_at = now()`
+  - [x] 정산 요약 카드 실제 집계 (전체 인원, 입금 확인 인원, 총 확인 금액)
+  - [x] "미납자 목록 복사" — `navigator.clipboard.writeText("미납자: 홍길동, 김철수")` 구현
+  - [x] 복사 성공 시 sonner toast 표시
 - **완료 조건:** 입금 확인 후 DB 상태 변경, 요약 카드 정확 집계, 클립보드 복사 동작
 - **관련 기능:** F007, F008
 
 ---
 
-#### Task 016: 공지사항 CRUD 연동
+#### Task 016: 공지사항 CRUD 연동 ✅
 
 - **목표:** 공지사항 실제 DB 연동 및 CRUD 구현
 - **작업 내용:**
-  - [ ] `app/events/[eventId]/announcements/page.tsx` — 실제 DB 쿼리 (최신순, is_pinned 우선)
-  - [ ] `createAnnouncement` Server Action
-  - [ ] `updateAnnouncement` Server Action
-  - [ ] `deleteAnnouncement` Server Action (확인 Dialog 포함)
-  - [ ] 주최자 권한 검증 (server-side)
-  - [ ] 이벤트 상세 페이지 최근 공지 프리뷰 2개 실제 연동
+  - [x] `app/events/[eventId]/announcements/page.tsx` — 실제 DB 쿼리 (최신순, is_pinned 우선)
+  - [x] `createAnnouncement` Server Action
+  - [x] `updateAnnouncement` Server Action
+  - [x] `deleteAnnouncement` Server Action (확인 Dialog 포함)
+  - [x] 주최자 권한 검증 (server-side)
+  - [x] `AnnouncementForm` — `eventId` prop 추가, 수정 모드 지원, DB 연동
+  - [x] `AnnouncementCard` — `MockAnnouncement` → `AnnouncementRow` 타입 교체, 수정/삭제 실제 연동
 - **완료 조건:** 공지 CRUD 후 목록 즉시 반영, 비주최자 Server Action 접근 차단
 - **관련 기능:** F009
 
@@ -263,28 +267,28 @@
 
 ## Phase 3: 수정/취소 + UX 마감 + 배포 (1주)
 
-#### Task 017: 이벤트 수정 페이지
+#### Task 017: 이벤트 수정 페이지 ✅
 
 - **목표:** 주최자가 이벤트 정보를 수정할 수 있는 페이지 구현
 - **작업 내용:**
-  - [ ] `app/events/[eventId]/edit/page.tsx` — 기존 값 미리 채워진 폼
-  - [ ] `updateEvent` Server Action (주최자 검증 포함)
-  - [ ] 비주최자 접근 시 이벤트 상세로 리디렉션
-  - [ ] 저장 성공 후 이벤트 상세 페이지로 이동
+  - [x] `app/events/[eventId]/edit/page.tsx` — 기존 값 미리 채워진 폼
+  - [x] `updateEvent` Server Action (주최자 검증 포함)
+  - [x] 비주최자 접근 시 이벤트 상세로 리디렉션
+  - [x] 저장 성공 후 이벤트 상세 페이지로 이동
 - **완료 조건:** 수정 후 DB 업데이트 확인, 비주최자 접근 차단
 - **관련 기능:** F003
 
 ---
 
-#### Task 018: 이벤트 취소 처리
+#### Task 018: 이벤트 취소 처리 ✅
 
 - **목표:** 주최자가 이벤트를 취소하면 status = 'cancelled'로 soft delete 처리
 - **작업 내용:**
-  - [ ] 이벤트 수정 페이지에 "모임 취소" 버튼 추가
-  - [ ] 확인 Dialog 후 `cancelEvent` Server Action 실행
-  - [ ] `status = 'cancelled'` 업데이트
-  - [ ] 취소된 이벤트는 대시보드에서 "취소됨" 배지로 표시
-  - [ ] 취소 후 대시보드로 리디렉션
+  - [x] 이벤트 수정 페이지에 "모임 취소" 버튼 추가
+  - [x] 확인 Dialog 후 `cancelEvent` Server Action 실행
+  - [x] `status = 'cancelled'` 업데이트
+  - [x] 취소된 이벤트는 대시보드에서 "취소됨" 배지로 표시
+  - [x] 취소 후 대시보드로 리디렉션
 - **완료 조건:** 취소 후 DB status = 'cancelled', 대시보드 배지 표시
 - **관련 기능:** F003
 
@@ -294,13 +298,13 @@
 
 - **목표:** 전체 플로우 검증 및 UX 완성도 마감
 - **작업 내용:**
-  - [ ] 주최자 플로우 E2E 검증 (생성 → 공유 → 참여 확인 → 정산 승인)
-  - [ ] 참여자 플로우 E2E 검증 (초대 링크 → 로그인 → 참여 → 입금 신고)
-  - [ ] 각 페이지 Empty State UI 점검
-  - [ ] Skeleton 로딩 상태 점검
-  - [ ] 모바일 반응형 레이아웃 점검
-  - [ ] 비주최자/비참여자 접근 제어 검증
-  - [ ] `npm run build` 타입 에러 없음 확인
+  - [x] 주최자 플로우 E2E 검증 (생성 → 공유 → 참여 확인 → 정산 승인)
+  - [x] 참여자 플로우 E2E 검증 (초대 링크 → 로그인 → 참여 → 입금 신고)
+  - [x] 각 페이지 Empty State UI 점검 (`EmptyState` 컴포넌트가 dashboard/announcements/manage/이벤트 상세에 적용됨)
+  - [x] Skeleton 로딩 상태 점검 (전 페이지에 전용 Skeleton 컴포넌트 적용됨)
+  - [x] 모바일 반응형 레이아웃 점검
+  - [x] 비주최자/비참여자 접근 제어 검증 (`edit`, `manage` 페이지에서 `organizer_id !== userId` 시 이벤트 상세로 리디렉션 확인)
+  - [x] `npm run build` 타입 에러 없음 확인 (빌드 성공, TypeScript 통과)
   - [ ] Vercel 프리뷰 배포 확인
 - **완료 조건:** 전체 플로우 오류 없음, 빌드 통과, 배포 URL 정상 동작
 - **관련 기능:** F001~F011 전체
