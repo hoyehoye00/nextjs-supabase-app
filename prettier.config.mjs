@@ -25,7 +25,7 @@ const config = {
   importOrderSeparation: true,
   importOrderSortSpecifiers: true,
 
-  tailwindConfig: "./tailwind.config.ts",
+  tailwindStylesheet: "./app/globals.css",
 };
 
 export default config;
