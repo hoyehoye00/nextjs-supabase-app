@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 
-import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -12,6 +13,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 
@@ -28,20 +32,20 @@ export function LoginForm({
 }: React.ComponentPropsWithoutRef<"div">) {
   const [error, setError] = useState<string | null>(null);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
-  const [isKakaoLoading, setIsKakaoLoading] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isEmailLoading, setIsEmailLoading] = useState(false);
   const searchParams = useSearchParams();
+  const router = useRouter();
   const next = getSafeNext(searchParams.get("next"));
 
-  const handleOAuthLogin = async (
-    provider: "google" | "kakao",
-    setLoading: (v: boolean) => void,
-  ) => {
+  const handleGoogleLogin = async () => {
     const supabase = createClient();
-    setLoading(true);
+    setIsGoogleLoading(true);
     setError(null);
 
     const { error } = await supabase.auth.signInWithOAuth({
-      provider,
+      provider: "google",
       options: {
         redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
       },
@@ -49,8 +53,29 @@ export function LoginForm({
 
     if (error) {
       setError(error.message);
-      setLoading(false);
+      setIsGoogleLoading(false);
     }
+  };
+
+  const handleEmailLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const supabase = createClient();
+    setIsEmailLoading(true);
+    setError(null);
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (error) {
+      setError(error.message);
+      setIsEmailLoading(false);
+      return;
+    }
+
+    router.push(next);
+    router.refresh();
   };
 
   return (
@@ -68,8 +93,8 @@ export function LoginForm({
               variant="outline"
               size="lg"
               className="w-full"
-              onClick={() => handleOAuthLogin("google", setIsGoogleLoading)}
-              disabled={isGoogleLoading || isKakaoLoading}
+              onClick={handleGoogleLogin}
+              disabled={isGoogleLoading || isEmailLoading}
             >
               {isGoogleLoading ? (
                 "이동 중..."
@@ -98,32 +123,65 @@ export function LoginForm({
               )}
             </Button>
 
-            <Button
-              type="button"
-              size="lg"
-              className="w-full bg-[#FEE500] text-[#3C1E1E] hover:bg-[#FEE500]/90"
-              onClick={() => handleOAuthLogin("kakao", setIsKakaoLoading)}
-              disabled={isGoogleLoading || isKakaoLoading}
-            >
-              {isKakaoLoading ? (
-                "이동 중..."
-              ) : (
-                <>
-                  <svg
-                    className="mr-2 h-4 w-4"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                  >
-                    <path d="M12 3C6.48 3 2 6.72 2 11.28c0 2.88 1.68 5.4 4.2 6.96l-.84 3.12 3.6-2.4c.96.24 1.92.36 3.04.36 5.52 0 10-3.72 10-8.28S17.52 3 12 3z" />
-                  </svg>
-                  카카오로 계속하기
-                </>
-              )}
-            </Button>
+            <div className="flex items-center gap-3">
+              <Separator className="flex-1" />
+              <span className="text-xs text-muted-foreground">또는</span>
+              <Separator className="flex-1" />
+            </div>
 
-            {error && (
-              <p className="text-center text-sm text-destructive">⚠️ {error}</p>
-            )}
+            <form onSubmit={handleEmailLogin} className="flex flex-col gap-3">
+              <div className="grid gap-2">
+                <Label htmlFor="email">이메일</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="m@example.com"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              </div>
+              <div className="grid gap-2">
+                <Label htmlFor="password">비밀번호</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+              </div>
+
+              {error && (
+                <p className="text-center text-sm text-destructive">
+                  ⚠️ {error}
+                </p>
+              )}
+
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full"
+                disabled={isGoogleLoading || isEmailLoading}
+              >
+                {isEmailLoading ? "로그인 중..." : "이메일로 로그인"}
+              </Button>
+            </form>
+
+            <div className="flex items-center justify-center gap-4 text-sm">
+              <Link
+                href="/auth/forgot-password"
+                className="text-muted-foreground underline underline-offset-4"
+              >
+                비밀번호를 잊으셨나요?
+              </Link>
+              <Link
+                href="/auth/sign-up"
+                className="text-muted-foreground underline underline-offset-4"
+              >
+                회원가입
+              </Link>
+            </div>
           </div>
         </CardContent>
       </Card>
